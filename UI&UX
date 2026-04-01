@@ -1,0 +1,144 @@
+using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Data;
+using System.Drawing;
+using System.Linq;
+using System.Reflection.Emit;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+
+namespace _0H02014_笹木颯太_uiux01
+{
+    public partial class Form1 : Form
+    {
+        int score = 0;
+
+        public Form1()
+        {
+            InitializeComponent();
+        }
+
+        private void button1_Click(object sender, EventArgs e)
+        {
+            if (comboBox1.SelectedItem == null)
+            {
+                MessageBox.Show("月を選んでください！");
+                return;
+            }
+
+            // ② スコープの外で先に宣言しておく（後から使えるように！）
+            int month;
+            string correctSeason = "";
+            string selectedSeason = "";
+
+            if (int.TryParse(comboBox1.SelectedItem.ToString(), out month))
+            {
+                correctSeason = GetSeason(month);
+
+                if (radioButton1.Checked)
+                {
+                    selectedSeason = "春";
+                }
+                else if (radioButton2.Checked)
+                {
+                    selectedSeason = "夏";
+                }
+                else if (radioButton3.Checked)
+                {
+                    selectedSeason = "秋";
+                }
+                else if (radioButton4.Checked)
+                {
+                    selectedSeason = "冬";
+                }
+                else
+                {
+                    // 何も選ばれていないときの警告
+                    MessageBox.Show("季節を選んでください！");
+                    return;
+                }
+            }
+            else
+            {
+                MessageBox.Show("月の値が正しく取得できませんでした");
+                return; // ← この時点で中断
+            }
+
+            // 正誤判定（ここで比較できるようになった！）
+            if (selectedSeason == correctSeason)
+            {
+                label2.Text = "正解！";
+                score++;
+            }
+            else
+            {
+                label2.Text = $"不正解… 正しくは「{correctSeason}」です";
+            }
+
+            label3.Text = $"得点：{score}";
+
+            // 🎵 ② 季節の画像＆音声（正誤に関係なく表示）
+            pictureBox1.Image = null;
+
+            switch (correctSeason)
+            {
+                case "春":
+                    pictureBox1.Image = Image.FromFile("spring.jpeg");
+                    axWindowsMediaPlayer1.URL = "spring.mp3";
+                    break;
+                case "夏":
+                    pictureBox1.Image = Image.FromFile("summer.jpeg");
+                    axWindowsMediaPlayer1.URL = "summer.mp3";
+                    break;
+                case "秋":
+                    pictureBox1.Image = Image.FromFile("autumn.jpeg");
+                    axWindowsMediaPlayer1.URL = "autumn.mp3";
+                    break;
+                case "冬":
+                    pictureBox1.Image = Image.FromFile("winter.jpeg");
+                    axWindowsMediaPlayer1.URL = "winter.mp3";
+                    break;
+            }
+
+            axWindowsMediaPlayer1.Ctlcontrols.play();
+        }
+
+        // 月から季節を判定する関数
+        private string GetSeason(int month)
+        {
+            if (month >= 3 && month <= 5) return "春";
+            if (month >= 6 && month <= 8) return "夏";
+            if (month >= 9 && month <= 11) return "秋";
+            return "冬";
+        }
+
+        private void pictureBox1_Click(object sender, EventArgs e)
+        {
+            MessageBox.Show("画像が読み込まれていません");
+        }
+
+        private void Form1_Load(object sender, EventArgs e)
+        {
+            axWindowsMediaPlayer1.Visible = false;
+        }
+
+
+        private void button2_Click_1(object sender, EventArgs e)
+        {
+            pictureBox1.Image = null; // 画像をクリア
+            axWindowsMediaPlayer1.URL = ""; // 音声をクリア
+            comboBox1.SelectedIndex = -1; // コンボボックスをリセット
+            radioButton1.Checked = false; // ラジオボタンをリセット
+            radioButton2.Checked = false; // ラジオボタンをリセット
+            radioButton3.Checked = false; // ラジオボタンをリセット
+            radioButton4.Checked = false; // ラジオボタンをリセット
+        }
+
+        private void button3_Click(object sender, EventArgs e)
+        {
+            this.Close(); // フォームを閉じる
+        }
+    }
+}
